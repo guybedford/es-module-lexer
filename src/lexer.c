@@ -896,7 +896,7 @@ void tryParseImportStatement () {
       return;
     }
   }
-  else if (pos > startPos + 6 && ch == 's' && memcmp(pos + 1, OURCE, 5 * 2) == 0 && isBrOrWs(*(pos + 6))) {
+  else if (pos > startPos + 6 && ch == 's' && memcmp(pos + 1, OURCE, 5 * 2) == 0 && (isBrOrWs(*(pos + 6)) || *(pos + 6) == '/')) {
     phase_keyword = 1;
     pos += 6;
     ch = commentWhitespace(true);
@@ -911,7 +911,7 @@ void tryParseImportStatement () {
       phase_keyword = 0;
     }
   }
-  else if (pos > startPos + 5 && ch == 'd' && memcmp(pos + 1, EFER, 4 * 2) == 0 && isBrOrWs(*(pos + 5))) {
+  else if (pos > startPos + 5 && ch == 'd' && memcmp(pos + 1, EFER, 4 * 2) == 0 && (isBrOrWs(*(pos + 5)) || *(pos + 5) == '*' || *(pos + 5) == '/')) {
     phase_keyword = 2;
     pos += 5;
     ch = commentWhitespace(true);
