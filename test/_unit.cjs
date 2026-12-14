@@ -220,6 +220,29 @@ suite('Lexer', () => {
     }
   });
  
+  test(`Phase keyword next to a comment or the namespace star`, () => {
+    const cases = [
+      // [source, expected terse import type]
+      [`import defer* as foo from 'bar'`, 6],
+      [`import defer/*c*/* as foo from 'bar'`, 6],
+      [`import defer//c\n* as foo from 'bar'`, 6],
+      [`import defer /*c*/ * as foo from 'bar'`, 6],
+      [`import source/*c*/x from 'bar'`, 4],
+      [`import source//c\nx from 'bar'`, 4],
+      // controls: `defer` / `source` as plain binding names keep phase null
+      [`import defer from 'bar'`, 1],
+      [`import defer/*c*/from 'bar'`, 1],
+      [`import source from 'bar'`, 1],
+      [`import deferx from 'bar'`, 1],
+    ];
+    for (const [source, t] of cases) {
+      const [impts] = parse(source);
+      assert.strictEqual(impts.length, 1, source);
+      assert.strictEqual(impts[0].t, t, source);
+      assert.strictEqual(source.slice(impts[0].s, impts[0].e), 'bar', source);
+    }
+  });
+
   test(`Import attributes parsing`, () => {
     if (min) return; // minimal build drops these fields
     const source = `
