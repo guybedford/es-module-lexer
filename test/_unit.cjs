@@ -243,6 +243,19 @@ suite('Lexer', () => {
     }
   });
 
+  test(`Byte order mark before the first statement`, () => {
+    const source = `\uFEFFimport { a } from 'dep';\nexport { a as b };`;
+    const [impts, expts] = parse(source);
+    assert.strictEqual(impts.length, 1);
+    assert.strictEqual(impts[0].n, 'dep');
+    assert.strictEqual(source.slice(impts[0].ss, impts[0].se), `import { a } from 'dep'`);
+    assert.deepStrictEqual(expts.map(e => e.n), ['b']);
+
+    assert.deepStrictEqual(parse(`\uFEFFexport const c = 1;`)[1].map(e => e.n), ['c']);
+    assert.deepStrictEqual(parse(`\uFEFFimport('dynamic');`)[0].map(i => i.n), ['dynamic']);
+    assert.deepStrictEqual(parse('\uFEFF'), parse(' '));
+  });
+
   test(`Import attributes parsing`, () => {
     if (min) return; // minimal build drops these fields
     const source = `
