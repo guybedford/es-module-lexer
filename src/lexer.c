@@ -724,6 +724,10 @@ bool parse () {
   template_scan_count = 0;
 #endif
 
+  // A byte order mark is whitespace, not the start of an identifier
+  if (*source == 0xFEFF)
+    *(char16_t*)source = ' ';
+
   pos = (char16_t*)(source - 1);
   char16_t ch = '\0';
   end = pos + sourceLen;
